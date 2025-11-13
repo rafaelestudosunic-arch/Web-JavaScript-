@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Currículo – Rafael Andrade Martins</title>
+
+<!--
+  SOBRE
+  - Página de currículo “one-file” com animações acessíveis, tema dark/light e dados centralizados em JS.
+  - Edite apenas a constante RESUME_DATA para atualizar todo o conteúdo.
+  - Recursos visuais: gradiente animado de fundo, partículas leves, hover 3D, revelação ao rolar, contadores e microinterações.
+-->
+
+<style>
+  :root{
+    /* Paleta base (modo claro) */
+    --bg:#f7fafc;
+    --panel:#ffffff;
+    --ink:#0f172a;
+    --muted:#475569;
+    --accent:#2563eb;      /* azul vivo */
+    --accent-2:#22d3ee;    /* ciano para gradiente */
+    --border:#e2e8f0;
+    --chip:#f1f5f9;
+    --gold:#d97706;
+
+    /* Efeitos */
+    --radius:16px;
+    --shadow: 0 10px 30px rgba(0,0,0,0.08);
+  }
+  /* Tema escuro (habilitado via [data-theme="dark"]) */
+  [data-theme="dark"]{
+    --bg:#0b1120;
+    --panel:#0f172a;
+    --ink:#e2e8f0;
+    --muted:#94a3b8;
+    --accent:#38bdf8;
+    --accent-2:#4f46e5;
+    --border:#1f2a44;
+    --chip:#0b1326;
+    --gold:#f59e0b;
+    --shadow: 0 12px 36px rgba(0,0,0,0.35);
+  }
+
+  /* Reset e estrutura */
+  *{ box-sizing:border-box; }
+  html, body{ height:100%; }
+  body{
+    margin:0; font-family: "Inter", "Segoe UI", Roboto, Arial, sans-serif;
+    color:var(--ink); background: var(--bg); overflow-x:hidden;
+  }
+  a{ color:var(--accent); text-decoration:none; }
+  a:hover{ text-decoration:underline; }
+
+  /* Fundo com gradiente animado + partículas */
+  .bg-animated{
+    position: fixed; inset:0; z-index:-2;
+    background: radial-gradient(1200px 800px at 10% 10%, var(--accent) 0%, transparent 40%),
+                radial-gradient(900px 600px at 90% 30%, var(--accent-2) 0%, transparent 40%),
+                linear-gradient(180deg, rgba(0,0,0,0.06), transparent 30%);
+    filter: blur(0px) saturate(120%);
+    animation: floatBg 18s ease-in-out infinite alternate;
+  }
+  @keyframes floatBg{
+    0%{ transform: translateY(0px) scale(1); }
+    100%{ transform: translateY(-18px) scale(1.02); }
+  }
+  .particles{
+    position: fixed; inset:0; z-index:-1; pointer-events: none;
+    background-image:
+      radial-gradient(circle at 20% 30%, rgba(255,255,255,0.15) 2px, transparent 3px),
+      radial-gradient(circle at 70% 60%, rgba(255,255,255,0.12) 2px, transparent 3px),
+      radial-gradient(circle at 40% 80%, rgba(255,255,255,0.10) 2px, transparent 3px);
+    background-size: 200px 200px, 260px 260px, 220px 220px;
+    animation: particlesDrift 28s linear infinite;
+    opacity: 0.25;
+  }
+  @keyframes particlesDrift{
+    from{ background-position: 0 0, 0 0, 0 0; }
+    to{ background-position: 200px 400px, -260px 260px, 180px -220px; }
+  }
+
+  .container{
+    max-width: 1100px;
+    margin: 40px auto;
+    padding: 0 16px;
+  }
+
+  /* Header hero com efeito sutil de “tilt” */
+  header.hero{
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 24px;
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 18px;
+    transform-style: preserve-3d;
+    transition: transform 250ms ease;
+  }
+  header.hero:hover{ transform: perspective(1000px) rotateX(1.2deg) rotateY(-1.2deg); }
+  @media (max-width:900px){
+    header.hero{ grid-template-columns: 1fr; }
+  }
+
+  .identity h1{ margin:0; font-size: 28px; letter-spacing: 0.3px; }
+  .identity .headline{ color:var(--muted); margin-top:6px; }
+  .chips{ display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+  .chip{
+    background: var(--chip); border:1px solid var(--border);
+    padding:8px 12px; border-radius: 999px; font-size: 13px;
+  }
+
+  .actions{ display:flex; flex-wrap:wrap; gap:10px; margin-top:16px; }
+  .btn{
+    appearance:none; border:none; cursor:pointer; font-weight:600;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color:#fff; padding:10px 14px; border-radius: 12px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+    transition: transform 160ms ease, filter 160ms ease;
+  }
+  .btn:hover{ transform: translateY(-2px); filter: brightness(1.05); }
+  .btn.secondary{
+    background: transparent; color: var(--ink);
+    border:1px solid var(--border);
+  }
+
+  /* Layout principal */
+  main{
+    margin-top: 18px;
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 18px;
+  }
+  @media (max-width: 900px){
+    main{ grid-template-columns: 1fr; }
+  }
+
+  section.card{
+    background: var(--panel);
+    border:1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 18px;
+    opacity: 0; transform: translateY(20px) scale(0.98);
+    transition: opacity 600ms ease, transform 600ms ease;
+  }
+  section.card.revealed{
+    opacity: 1; transform: translateY(0) scale(1);
+  }
+  section.card h2{
+    margin: 0 0 12px; color: var(--accent); font-size: 18px;
+  }
+  .item{
+    background: rgba(0,0,0,0.03);
+    border:1px solid var(--border);
+    border-radius: 12px; padding: 12px; margin-bottom: 10px;
+  }
+  [data-theme="dark"] .item{ background: #091226; }
+
+  .meta{ color: var(--muted); font-size: 13px; margin: 4px 0 6px; }
+  ul{ margin:8px 0 0 18px; }
+
+  /* Barras de “skill” com animação de largura */
+  .skill-row{ margin: 8px 0; }
+  .skill-label{ display:flex; justify-content:space-between; font-size:13px; color:var(--muted); }
+  .bar{
+    position: relative; height: 8px; border-radius: 999px; background: #e2e8f0; overflow:hidden;
+    border:1px solid var(--border);
+  }
+  [data-theme="dark"] .bar{ background:#0b1324; }
+  .bar > span{
+    position:absolute; left:0; top:0; bottom:0; width:0%;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    border-radius: 999px;
+    transition: width 1200ms cubic-bezier(.2,.7,.2,1);
+  }
+
+  /* Rodapé */
+  footer{
+    margin: 18px 0 40px;
+    color: var(--muted);
+    text-align:center; font-size: 13px;
+  }
+</style>
+</head>
+<body data-theme="dark">
+  <!-- Fundo animado -->
+  <div class="bg-animated"></div>
+  <div class="particles"></div>
+
+  <div class="container">
+    <!-- HERO -->
+    <header class="hero" id="hero">
+      <div class="identity">
+        <h1 id="name">Rafael Andrade Martins</h1>
+        <div class="headline" id="headline">
+          Vendedor no varejo de Joias e Ótica • Atendimento consultivo, negociação e organização de equipe
+        </div>
+        <div class="chips" id="contacts"></div>
+        <div class="actions">
+          <button class="btn" id="btnCopy">Copiar currículo em texto</button>
+          <button class="btn secondary" id="btnTheme">Alternar tema</button>
+        </div>
+      </div>
+      <div class="side-hero">
+        <!-- Mini cards com contadores (dão “vida” ao cabeçalho) -->
+        <section class="card revealed" style="transform:none;">
+          <h2>Indicadores</h2>
+          <div class="item">
+            <div class="meta">Tempo de experiência</div>
+            <strong><span id="counterYears">0</span> anos</strong>
+          </div>
+          <div class="item">
+            <div class="meta">Foco</div>
+            <strong>Vendas, relacionamento e solução de problemas</strong>
+          </div>
+        </section>
+      </div>
+    </header>
+
+    <!-- MAIN -->
+    <main>
+      <!-- Coluna principal -->
+      <div>
+        <section class="card reveal" id="summarySection">
+          <h2>Resumo</h2>
+          <div class="item" id="summary"></div>
+        </section>
+
+        <section class="card reveal" id="experienceSection">
+          <h2>Experiência</h2>
+          <!-- Preenchido via JS -->
+        </section>
+
+        <section class="card reveal" id="educationSection">
+          <h2>Formação</h2>
+          <!-- Preenchido via JS -->
+        </section>
+      </div>
+
+      <!-- Lateral -->
+      <aside>
+        <section class="card reveal" id="skillsSection">
+          <h2>Competências</h2>
+          <div id="skillsBars"></div>
+          <div class="item" style="margin-top:12px;">
+            <div class="meta">Outras competências</div>
+            <ul id="skillsList"></ul>
+          </div>
+        </section>
+
+        <section class="card reveal" id="certsSection">
+          <h2>Certificações</h2>
+          <ul id="certs"></ul>
+        </section>
+
+        <section class="card reveal" id="languagesSection">
+          <h2>Idiomas</h2>
+          <ul id="languages"></ul>
+        </section>
+      </aside>
+    </main>
+
+    <footer>
+      Pressione “Alternar tema” para trocar entre claro e escuro. Edite seus dados em RESUME_DATA no script.
+    </footer>
+  </div>
+
+<script>
+  /*
+    RESUME_DATA
+    - Ponto único de edição de conteúdo.
+    - Você pode mudar textos, níveis de skill (0–100), datas etc.
+    - Os níveis alimentam as barras animadas (skillsBars).
+  */
+  const RESUME_DATA = {
+    personal: {
+      name: "Rafael Andrade Martins",
+      location: "Cuiabá – MT",
+      phone: "(65) 99995-2400",
+      email: "rafaelmpaganotti@gmail.com",
+      birthdate: "08/10/2003",
+      links: [] // ex.: [{label:"LinkedIn", url:"https://linkedin.com/in/..."}]
+    },
+    summary: "Vendedor com 4 anos de experiência no varejo de joias e ótica (Infinity Joias e Ótica). Atuação em atendimento consultivo, negociação, organização de equipe e execução de campanhas de vitrine. Comunicação clara, resolução dinâmica de problemas e orientação constante a metas e resultados.",
+    indicators: { years: 4 },
+    skills: {
+      bars: [
+        { name:"Comunicação", level: 90 },
+        { name:"Negociação", level: 85 },
+        { name:"Atendimento consultivo", level: 88 },
+        { name:"Organização de equipe", level: 82 },
+        { name:"Solução de problemas", level: 87 }
+      ],
+      others: [
+        "Controle de estoque e reposição",
+        "Exposição de produtos e visual merchandising",
+        "Campanhas promocionais e vitrines",
+        "Trabalho em equipe e colaboração"
+      ]
+    },
+    experience: [
+      {
+        title: "Vendedor",
+        company: "Infinity Joias e Ótica",
+        location: "Cuiabá/MT",
+        start: "01/2021",
+        end: "Atual",
+        bullets: [
+          "Atendimento personalizado, identificação de necessidades e recomendação de joias, relógios e óculos.",
+          "Organização do piso de vendas e apoio direto no atingimento de metas diárias/semanais.",
+          "Solução ágil de demandas do cliente (trocas, ajustes e alinhamento com assistência).",
+          "Controle de estoque, reposição e apoio à montagem de vitrines e campanhas sazonais."
+        ]
+      }
+    ],
+    education: [
+      {
+        degree: "Bacharelado em Ciência da Computação",
+        school: "[Instituição]",
+        end: "1º semestre de 2027"
+      }
+    ],
+    certifications: [
+      { name: "Certificado em Língua Inglesa", issuer: "Influx", year: "2025" }
+    ],
+    languages: [
+      { name: "Português", level: "Fluente" },
+      { name: "Inglês", level: "Avançado (leitura e escrita); Intermediário (conversação e compreensão)" }
+    ]
+  };
+
+  /* Utilitário simples para criar elementos */
+  const el = (tag, opts={}) => {
+    const n = document.createElement(tag);
+    if (opts.className) n.className = opts.className;
+    if (opts.text) n.textContent = opts.text;
+    if (opts.html) n.innerHTML = opts.html;
+    if (opts.attrs) for (const [k,v] of Object.entries(opts.attrs)) n.setAttribute(k,v);
+    return n;
+  };
+
+  /* Renderizações */
+  function renderHeader(){
+    document.getElementById("name").textContent = RESUME_DATA.personal.name;
+    document.getElementById("headline").textContent =
+      "Vendedor no varejo de Joias e Ótica • Atendimento consultivo, negociação e organização de equipe";
+
+    const c = document.getElementById("contacts"); c.innerHTML = "";
+    const items = [
+      { label: RESUME_DATA.personal.location },
+      { label: RESUME_DATA.personal.phone },
+      { label: RESUME_DATA.personal.email }
+    ];
+    for (const link of RESUME_DATA.personal.links) items.push({label: link.label, url: link.url});
+
+    for (const it of items){
+      const span = el("span", { className:"chip" });
+      if (it.url){
+        const a = el("a", { text: it.label, attrs:{href: it.url, target:"_blank"} });
+        span.appendChild(a);
+      } else {
+        span.textContent = it.label;
+      }
+      c.appendChild(span);
+    }
+  }
+
+  function renderSummary(){
+    const box = document.getElementById("summary");
+    box.textContent = RESUME_DATA.summary;
+  }
+
+  function renderExperience(){
+    const section = document.getElementById("experienceSection");
+    // Remove itens antigos
+    section.querySelectorAll(".item").forEach(n => n.remove());
+
+    for (const exp of RESUME_DATA.experience){
+      const item = el("div", { className:"item" });
+      item.appendChild(el("h3", { text:`${exp.title} — ${exp.company}` }));
+      item.appendChild(el("div", { className:"meta", text:`${exp.start} – ${exp.end} • ${exp.location}` }));
+      const ul = el("ul");
+      for (const b of exp.bullets){
+        const li = el("li"); li.innerHTML = `<strong>Atuação:</strong> ${b}`;
+        ul.appendChild(li);
+      }
+      item.appendChild(ul);
+      section.appendChild(item);
+    }
+  }
+
+  function renderEducation(){
+    const section = document.getElementById("educationSection");
+    section.querySelectorAll(".item").forEach(n => n.remove());
+
+    for (const ed of RESUME_DATA.education){
+      const item = el("div", { className:"item" });
+      item.appendChild(el("h3", { text: ed.degree }));
+      item.appendChild(el("div", { className:"meta", text:`${ed.school} • Conclusão prevista: ${ed.end}` }));
+      section.appendChild(item);
+    }
+  }
+
+  function renderCerts(){
+    const ul = document.getElementById("certs");
+    ul.innerHTML = "";
+    for (const c of RESUME_DATA.certifications){
+      const li = el("li");
+      li.innerHTML = `<strong>${c.name}</strong> — ${c.issuer} (${c.year})`;
+      ul.appendChild(li);
+    }
+  }
+
+  function renderLanguages(){
+    const ul = document.getElementById("languages");
+    ul.innerHTML = "";
+    for (const l of RESUME_DATA.languages){
+      const li = el("li");
+      li.innerHTML = `<strong>${l.name}:</strong> ${l.level}`;
+      ul.appendChild(li);
+    }
+  }
+
+  function renderSkills(){
+    // Barras animadas
+    const bars = document.getElementById("skillsBars");
+    bars.innerHTML = "";
+    for (const s of RESUME_DATA.skills.bars){
+      const row = el("div", { className:"skill-row" });
+      const label = el("div", { className:"skill-label", html:`<span>${s.name}</span><span>${s.level}%</span>` });
+      const bar = el("div", { className:"bar" });
+      const fill = el("span");
+      bar.appendChild(fill);
+      row.appendChild(label);
+      row.appendChild(bar);
+      bars.appendChild(row);
+    }
+
+    // Lista de outras skills
+    const list = document.getElementById("skillsList");
+    list.innerHTML = "";
+    for (const s of RESUME_DATA.skills.others){
+      const li = el("li"); li.textContent = s;
+      list.appendChild(li);
+    }
+  }
+
+  /* Microinterações e animações */
+  function startCounters(){
+    // Contador de anos (suave)
+    const target = RESUME_DATA.indicators.years || 0;
+    const elCounter = document.getElementById("counterYears");
+    let current = 0;
+    const step = () => {
+      current += 0.06; // velocidade
+      if (current >= target){ current = target; }
+      elCounter.textContent = current.toFixed(0);
+      if (current < target) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  // “Scroll reveal” com IntersectionObserver
+  function scrollReveal(){
+    const observer = new IntersectionObserver((entries)=>{
+      for (const e of entries){
+        if (e.isIntersecting){
+          e.target.classList.add("revealed");
+          // Ao revelar skills, anima as barras para o nível final
+          if (e.target.id === "skillsSection"){
+            const fills = e.target.querySelectorAll(".bar > span");
+            fills.forEach((fill, i)=>{
+              const level = RESUME_DATA.skills.bars[i]?.level || 0;
+              requestAnimationFrame(()=> fill.style.width = level + "%");
+            });
+          }
+        }
+      }
+    }, { threshold: 0.16 });
+
+    document.querySelectorAll(".reveal").forEach(el => observer.observe(el));
+  }
+
+  /* Ações: copiar versão em texto e alternar tema */
+  function buildPlainText(){
+    const lines = [];
+    const P = RESUME_DATA.personal;
+    lines.push(`${P.name}`);
+    lines.push(`${P.location}`);
+    lines.push(`Telefone: ${P.phone}`);
+    lines.push(`E-mail: ${P.email}`);
+    if (P.birthdate) lines.push(`Data de nascimento: ${P.birthdate}`);
+    lines.push("");
+    lines.push("RESUMO PROFISSIONAL");
+    lines.push(RESUME_DATA.summary);
+    lines.push("");
+    lines.push("COMPETÊNCIAS");
+    for (const s of RESUME_DATA.skills.bars) lines.push(`- ${s.name}`);
+    for (const s of RESUME_DATA.skills.others) lines.push(`- ${s}`);
+    lines.push("");
+    lines.push("EXPERIÊNCIA PROFISSIONAL");
+    for (const exp of RESUME_DATA.experience){
+      lines.push(`${exp.title} — ${exp.company} (${exp.start} – ${exp.end}) • ${exp.location}`);
+      for (const b of exp.bullets) lines.push(`- ${b}`);
+    }
+    lines.push("");
+    lines.push("FORMAÇÃO ACADÊMICA");
+    for (const ed of RESUME_DATA.education) lines.push(`${ed.degree} — ${ed.school} • Conclusão prevista: ${ed.end}`);
+    lines.push("");
+    lines.push("CERTIFICAÇÕES");
+    for (const c of RESUME_DATA.certifications) lines.push(`${c.name} — ${c.issuer} (${c.year})`);
+    lines.push("");
+    lines.push("IDIOMAS");
+    for (const l of RESUME_DATA.languages) lines.push(`${l.name}: ${l.level}`);
+    return lines.join("\n");
+  }
+
+  function bindActions(){
+    document.getElementById("btnCopy").addEventListener("click", async ()=>{
+      try{
+        await navigator.clipboard.writeText(buildPlainText());
+        const btn = document.getElementById("btnCopy");
+        const prev = btn.textContent;
+        btn.textContent = "Copiado!";
+        btn.style.background = "linear-gradient(135deg, #16a34a, #22c55e)";
+        setTimeout(()=>{ btn.textContent = prev; btn.style.background = ""; }, 1300);
+      }catch{
+        alert("Não foi possível copiar automaticamente. Selecione e copie manualmente.");
+      }
+    });
+
+    const root = document.documentElement;
+    const body = document.body;
+    document.getElementById("btnTheme").addEventListener("click", ()=>{
+      body.dataset.theme = body.dataset.theme === "dark" ? "light" : "dark";
+      // Pequeno flash de feedback
+      root.style.scrollBehavior = "auto";
+      window.scrollTo({ top: window.scrollY + 1 });
+      window.scrollTo({ top: window.scrollY - 1 });
+      setTimeout(()=> root.style.scrollBehavior = "smooth", 50);
+    });
+  }
+
+  /* Inicialização */
+  function init(){
+    renderHeader();
+    renderSummary();
+    renderExperience();
+    renderEducation();
+    renderCerts();
+    renderLanguages();
+    renderSkills();
+    startCounters();
+    scrollReveal();
+    bindActions();
+  }
+  document.addEventListener("DOMContentLoaded", init);
+</script>
+</body>
+</html>
